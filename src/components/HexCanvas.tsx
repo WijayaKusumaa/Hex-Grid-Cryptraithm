@@ -1,4 +1,4 @@
-﻿import React, { useRef, useEffect, useCallback } from 'react';
+import React, { useRef, useEffect, useCallback } from 'react';
 import { useGameStore } from '../store/gameStore';
 import { renderFrame, HEX_SIZE, startAnimation, setHoverLetter, resetEntrance } from '../renderer/hexRenderer';
 import { pixelToAxial, axialToPixel, axialKey, type HexLayout } from '../engine/hexGrid';
@@ -94,6 +94,7 @@ export default function HexCanvas() {
   useEffect(() => { resetEntrance(); }, [puzzle]);
 
   const handleMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (e.pointerType === 'touch') return;
     const canvas = canvasRef.current;
     const layout = getLayout();
     if (!canvas || !puzzle || !layout) return;
@@ -190,13 +191,6 @@ export default function HexCanvas() {
     handlePointer(e.clientX, e.clientY);
   };
 
-  const handleTouch = (e: React.TouchEvent<HTMLCanvasElement>) => {
-    if (e.touches.length === 1) {
-      e.preventDefault();
-      handlePointer(e.touches[0].clientX, e.touches[0].clientY);
-    }
-  };
-
   // ── Keyboard ────────────────────────────────────────────────
 
   useEffect(() => {
@@ -241,7 +235,6 @@ export default function HexCanvas() {
       onClick={handleClick}
       onPointerMove={handleMove}
       onPointerLeave={() => setHoverLetter(null)}
-      onTouchStart={handleTouch}
       aria-label="Hex grid puzzle board"
       role="application"
       tabIndex={0}
